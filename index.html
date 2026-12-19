@@ -108,14 +108,15 @@
       margin: 14px 0;
       background: #f0f9ff;
     }
-    .stay-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .stay-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
     .stay-chip {
-      display: flex; align-items: center; justify-content: center; gap: 6px;
-      padding: 12px 8px; border-radius: 12px;
+      display: flex; align-items: center; justify-content: center; gap: 4px;
+      padding: 12px 4px; border-radius: 12px;
       border: 2px solid #93c5fd; background: #fff;
-      font-size: 17px; font-weight: 800; cursor: pointer; color: #0c4a6e;
+      font-size: 16px; font-weight: 800; cursor: pointer; color: #0c4a6e;
+      text-align: center;
     }
-    .stay-chip input { width: 20px; height: 20px; accent-color: var(--stay); }
+    .stay-chip input { width: 18px; height: 18px; accent-color: var(--stay); }
     .stay-chip.checked {
       background: var(--stay-soft); border-color: var(--stay); color: var(--stay);
     }
@@ -162,7 +163,7 @@
   <div class="app">
     <div class="header">
       <h1>12/25-27 至善法會</h1>
-      <p>出席用餐 ＆ 住宿登記（三天可分開勾選）</p>
+      <p>出席用餐 ＆ 住宿登記（含 12/24 提早入住）</p>
     </div>
 
     <div class="tabs">
@@ -232,14 +233,14 @@
 
         <div class="card-title" style="margin-top:8px;">勾選用餐時段</div>
         <div class="quick-all-row">
-          <button type="button" class="quick-btn" onclick="setAllMeals(true)">✅ 三天全餐都吃</button>
+          <button type="button" class="quick-btn" onclick="setAllMeals(true)">✅ 三天全部都勾</button>
           <button type="button" class="quick-btn" onclick="setAllMeals(false)">🧹 全部清除</button>
         </div>
 
         <div class="day-box">
           <div class="day-header">
             <span>12/25（五）第一天</span>
-            <button type="button" class="quick-btn" onclick="toggleDay('d25')">全選這天</button>
+            <button type="button" class="quick-btn" onclick="toggleDay('d25', 'd')">全選這天</button>
           </div>
           <div class="meal-grid">
             <label class="meal-chip"><input type="checkbox" id="d25_b" onchange="syncChip(this)" />早餐</label>
@@ -251,7 +252,7 @@
         <div class="day-box">
           <div class="day-header">
             <span>12/26（六）第二天</span>
-            <button type="button" class="quick-btn" onclick="toggleDay('d26')">全選這天</button>
+            <button type="button" class="quick-btn" onclick="toggleDay('d26', 'd')">全選這天</button>
           </div>
           <div class="meal-grid">
             <label class="meal-chip"><input type="checkbox" id="d26_b" onchange="syncChip(this)" />早餐</label>
@@ -263,24 +264,25 @@
         <div class="day-box">
           <div class="day-header">
             <span>12/27（日）第三天</span>
-            <button type="button" class="quick-btn" onclick="toggleDay('d27')">全選這天</button>
+            <button type="button" class="quick-btn" onclick="toggleDay('d27', 's')">全選這天</button>
           </div>
           <div class="meal-grid">
             <label class="meal-chip"><input type="checkbox" id="d27_b" onchange="syncChip(this)" />早餐</label>
             <label class="meal-chip"><input type="checkbox" id="d27_l" onchange="syncChip(this)" />午餐</label>
-            <label class="meal-chip"><input type="checkbox" id="d27_d" onchange="syncChip(this)" />晚餐</label>
+            <label class="meal-chip"><input type="checkbox" id="d27_s" onchange="syncChip(this)" />點心</label>
           </div>
         </div>
 
-        <!-- 住宿登記區塊 -->
+        <!-- 住宿登記區塊（新增 12/24） -->
         <div class="stay-box">
           <div class="day-header" style="color:var(--stay);margin-bottom:8px;">
             <span>🛏️ 住宿登記（無住宿免勾）</span>
-            <button type="button" class="quick-btn" style="border-color:#0369a1;color:#0369a1;" onclick="toggleAllStay()">兩晚都住</button>
+            <button type="button" class="quick-btn" style="border-color:#0369a1;color:#0369a1;" onclick="toggleAllStay()">三晚全住</button>
           </div>
           <div class="stay-grid">
-            <label class="stay-chip"><input type="checkbox" id="s25" onchange="syncChip(this)" />12/25（五）晚</label>
-            <label class="stay-chip"><input type="checkbox" id="s26" onchange="syncChip(this)" />12/26（六）晚</label>
+            <label class="stay-chip"><input type="checkbox" id="s24" onchange="syncChip(this)" />12/24(四)</label>
+            <label class="stay-chip"><input type="checkbox" id="s25" onchange="syncChip(this)" />12/25(五)</label>
+            <label class="stay-chip"><input type="checkbox" id="s26" onchange="syncChip(this)" />12/26(六)</label>
           </div>
         </div>
 
@@ -303,14 +305,17 @@
         </div>
         <table class="stat-table">
           <thead>
-            <tr><th>日期</th><th>早餐</th><th>午餐</th><th>晚餐</th></tr>
+            <tr><th>日期</th><th>早餐</th><th>午餐</th><th>晚餐／點心</th></tr>
           </thead>
           <tbody>
             <tr><td><strong>12/25 (五)</strong></td><td class="stat-num" id="s_25b">-</td><td class="stat-num" id="s_25l">-</td><td class="stat-num" id="s_25d">-</td></tr>
             <tr><td><strong>12/26 (六)</strong></td><td class="stat-num" id="s_26b">-</td><td class="stat-num" id="s_26l">-</td><td class="stat-num" id="s_26d">-</td></tr>
-            <tr><td><strong>12/27 (日)</strong></td><td class="stat-num" id="s_27b">-</td><td class="stat-num" id="s_27l">-</td><td class="stat-num" id="s_27d">-</td></tr>
+            <tr><td><strong>12/27 (日)</strong></td><td class="stat-num" id="s_27b">-</td><td class="stat-num" id="s_27l">-</td><td class="stat-num" id="s_27s">-</td></tr>
           </tbody>
         </table>
+        <div style="margin-top:6px;font-size:14px;color:#4b5563;text-align:right;">
+          ※ 12/25、12/26 為晚餐；12/27 回家前改為點心
+        </div>
       </div>
 
       <div class="card" style="border-color:#7dd3fc;">
@@ -320,6 +325,12 @@
             <tr><th>住宿日期</th><th>總人數</th><th>乾（男）</th><th>坤（女）</th></tr>
           </thead>
           <tbody>
+            <tr>
+              <td><strong>12/24（四）晚</strong></td>
+              <td class="stat-num" style="color:var(--stay);" id="st_24t">-</td>
+              <td id="st_24m">-</td>
+              <td id="st_24f">-</td>
+            </tr>
             <tr>
               <td><strong>12/25（五）晚</strong></td>
               <td class="stat-num" style="color:var(--stay);" id="st_25t">-</td>
@@ -362,7 +373,6 @@
   </div>
 
   <script>
-    // 請將下方網址換成您 Apps Script 部署後的 /exec 網址
     const ENDPOINT_URL = "https://script.google.com/macros/s/AKfycbxCfV4LUYeiBm1v11VBJCM2XOkNPxbWKvCcXBlwojRIdWeOf4MMciaU9i3tdGJK_dnWeA/exec";
     let allRecords = [];
 
@@ -378,15 +388,15 @@
     }
 
     function setAllMeals(val) {
-      ['d25_b','d25_l','d25_d','d26_b','d26_l','d26_d','d27_b','d27_l','d27_d'].forEach(id => {
+      ['d25_b','d25_l','d25_d','d26_b','d26_l','d26_d','d27_b','d27_l','d27_s'].forEach(id => {
         const el = document.getElementById(id);
         el.checked = val;
         syncChip(el);
       });
     }
 
-    function toggleDay(prefix) {
-      const ids = [`${prefix}_b`, `${prefix}_l`, `${prefix}_d`];
+    function toggleDay(prefix, lastSuffix) {
+      const ids = [`${prefix}_b`, `${prefix}_l`, `${prefix}_${lastSuffix}`];
       const allOn = ids.every(id => document.getElementById(id).checked);
       ids.forEach(id => {
         const el = document.getElementById(id);
@@ -396,19 +406,21 @@
     }
 
     function toggleAllStay() {
-      const el25 = document.getElementById('s25');
-      const el26 = document.getElementById('s26');
-      const turnOn = !(el25.checked && el26.checked);
-      el25.checked = turnOn; syncChip(el25);
-      el26.checked = turnOn; syncChip(el26);
+      const ids = ['s24', 's25', 's26'];
+      const allOn = ids.every(id => document.getElementById(id).checked);
+      ids.forEach(id => {
+        const el = document.getElementById(id);
+        el.checked = !allOn;
+        syncChip(el);
+      });
     }
 
     function esc(s) {
       return String(s || '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
+        .replace(/&/g, '&')
+        .replace(/</g, '<')
+        .replace(/>/g, '>')
+        .replace(/"/g, '"');
     }
 
     async function submitForm() {
@@ -438,7 +450,8 @@
         d26_d: document.getElementById('d26_d').checked,
         d27_b: document.getElementById('d27_b').checked,
         d27_l: document.getElementById('d27_l').checked,
-        d27_d: document.getElementById('d27_d').checked,
+        d27_s: document.getElementById('d27_s').checked,
+        s24: document.getElementById('s24').checked,
         s25: document.getElementById('s25').checked,
         s26: document.getElementById('s26').checked
       };
@@ -459,8 +472,11 @@
         document.getElementById('age').value = '';
         document.getElementById('note').value = '';
         setAllMeals(false);
-        document.getElementById('s25').checked = false; syncChip(document.getElementById('s25'));
-        document.getElementById('s26').checked = false; syncChip(document.getElementById('s26'));
+        ['s24', 's25', 's26'].forEach(id => {
+          const el = document.getElementById(id);
+          el.checked = false;
+          syncChip(el);
+        });
       } catch (e) {
         msg.className = 'msg err';
         msg.textContent = '傳送失敗，請檢查網路後再試。';
@@ -485,9 +501,12 @@
           document.getElementById('s_26d').textContent = s.d26_d;
           document.getElementById('s_27b').textContent = s.d27_b;
           document.getElementById('s_27l').textContent = s.d27_l;
-          document.getElementById('s_27d').textContent = s.d27_d;
+          document.getElementById('s_27s').textContent = s.d27_s;
 
           const st = json.stayStats || {};
+          document.getElementById('st_24t').textContent = st.s24_total || 0;
+          document.getElementById('st_24m').textContent = st.s24_m || 0;
+          document.getElementById('st_24f').textContent = st.s24_f || 0;
           document.getElementById('st_25t').textContent = st.s25_total || 0;
           document.getElementById('st_25m').textContent = st.s25_m || 0;
           document.getElementById('st_25f').textContent = st.s25_f || 0;
@@ -515,8 +534,8 @@
       box.innerHTML = filtered.map(r => {
         const m25 = [r.d25_b?'早':'', r.d25_l?'午':'', r.d25_d?'晚':''].filter(Boolean).join('') || '—';
         const m26 = [r.d26_b?'早':'', r.d26_l?'午':'', r.d26_d?'晚':''].filter(Boolean).join('') || '—';
-        const m27 = [r.d27_b?'早':'', r.d27_l?'午':'', r.d27_d?'晚':''].filter(Boolean).join('') || '—';
-        const stayStr = [r.s25?'12/25住':'', r.s26?'12/26住':''].filter(Boolean).join('、');
+        const m27 = [r.d27_b?'早':'', r.d27_l?'午':'', r.d27_s?'點心':''].filter(Boolean).join('') || '—';
+        const stayStr = [r.s24?'12/24住':'', r.s25?'12/25住':'', r.s26?'12/26住':''].filter(Boolean).join('、');
         return `
           <div class="record-item">
             <div class="record-top">
