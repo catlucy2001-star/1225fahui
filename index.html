@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>12/25-27 至善法會 ‧ 用餐與住宿登記</title>
+  <style>
+    :root {
+      --primary: #15803d;
+      --primary-dark: #14532d;
+      --primary-soft: #dcfce7;
+      --stay: #0369a1;
+      --stay-soft: #e0f2fe;
+      --accent: #b45309;
+      --accent-soft: #fef3c7;
+      --bg: #fdfaf2;
+      --card: #ffffff;
+      --border: #86efac;
+      --text: #111827;
+      --muted: #4b5563;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      padding: 14px;
+      font-size: 18px;
+      line-height: 1.5;
+    }
+    .app { max-width: 720px; margin: 0 auto; }
+    .header {
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      color: #fff;
+      border-radius: 20px;
+      padding: 20px;
+      margin-bottom: 14px;
+      text-align: center;
+    }
+    .header h1 { margin: 0 0 6px; font-size: 25px; }
+    .header p { margin: 0; font-size: 16px; color: #dcfce7; }
+
+    .tabs { display: flex; gap: 8px; margin-bottom: 14px; }
+    .tab-btn {
+      flex: 1; padding: 12px 6px; font-size: 17px; font-weight: 900;
+      border-radius: 14px; border: 2px solid #86efac;
+      background: #fff; color: var(--primary-dark); cursor: pointer;
+    }
+    .tab-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+    .section { display: none; }
+    .section.active { display: block; }
+
+    .card {
+      background: var(--card);
+      border: 2px solid var(--border);
+      border-radius: 18px;
+      padding: 18px;
+      margin-bottom: 14px;
+    }
+    .card-title { font-size: 20px; font-weight: 900; color: var(--primary-dark); margin: 0 0 12px; }
+
+    .field { margin-bottom: 14px; }
+    label.flabel { display: block; font-weight: 800; margin-bottom: 6px; font-size: 18px; }
+    input[type="text"], input[type="number"], select {
+      width: 100%; padding: 12px 14px; font-size: 18px;
+      border: 2px solid #22c55e; border-radius: 12px; background: #fff;
+      font-family: inherit;
+    }
+    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .row-3 { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 8px; }
+
+    /* 用餐勾選 */
+    .day-box {
+      border: 2px solid #d1d5db;
+      border-radius: 14px;
+      padding: 12px 14px;
+      margin-bottom: 10px;
+      background: #f9fafb;
+    }
+    .day-header {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 10px; font-weight: 900; font-size: 19px; color: var(--primary-dark);
+    }
+    .quick-btn {
+      font-size: 14px; font-weight: 800; padding: 4px 10px;
+      border-radius: 999px; border: 1.5px solid #22c55e;
+      background: #fff; color: var(--primary-dark); cursor: pointer;
+    }
+    .meal-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .meal-chip {
+      display: flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 10px 6px; border-radius: 12px;
+      border: 2px solid #cbd5e1; background: #fff;
+      font-size: 18px; font-weight: 800; cursor: pointer; user-select: none;
+    }
+    .meal-chip input { width: 20px; height: 20px; accent-color: var(--primary); }
+    .meal-chip.checked {
+      background: var(--primary-soft); border-color: var(--primary); color: var(--primary-dark);
+    }
+
+    /* 住宿勾選 */
+    .stay-box {
+      border: 2px solid #7dd3fc;
+      border-radius: 14px;
+      padding: 12px 14px;
+      margin: 14px 0;
+      background: #f0f9ff;
+    }
+    .stay-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .stay-chip {
+      display: flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 12px 8px; border-radius: 12px;
+      border: 2px solid #93c5fd; background: #fff;
+      font-size: 17px; font-weight: 800; cursor: pointer; color: #0c4a6e;
+    }
+    .stay-chip input { width: 20px; height: 20px; accent-color: var(--stay); }
+    .stay-chip.checked {
+      background: var(--stay-soft); border-color: var(--stay); color: var(--stay);
+    }
+
+    .quick-all-row { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
+    .btn-submit {
+      width: 100%; padding: 16px; font-size: 21px; font-weight: 900;
+      color: #fff; background: var(--primary); border: none;
+      border-radius: 14px; cursor: pointer;
+    }
+    .btn-submit:disabled { background: #9ca3af; }
+
+    .msg {
+      margin-top: 12px; padding: 14px; border-radius: 12px;
+      font-weight: 800; display: none; text-align: center;
+    }
+    .msg.ok { display: block; background: var(--primary-soft); color: var(--primary-dark); border: 2px solid #86efac; }
+    .msg.err { display: block; background: #fee2e2; color: #991b1b; border: 2px solid #fca5a5; }
+
+    /* 統計表格 */
+    .stat-table { width: 100%; border-collapse: collapse; text-align: center; font-size: 18px; }
+    .stat-table th, .stat-table td { border: 1.5px solid #bbf7d0; padding: 10px 6px; }
+    .stat-table th { background: var(--primary-soft); color: var(--primary-dark); font-weight: 900; }
+    .stat-num { font-size: 22px; font-weight: 900; color: #b45309; }
+    .stay-table th { background: var(--stay-soft); color: var(--stay); border-color: #7dd3fc; }
+    .stay-table td { border-color: #bae6fd; }
+
+    .record-item {
+      border: 1.5px solid #e5e7eb; border-left: 5px solid var(--primary);
+      border-radius: 12px; padding: 12px; margin-bottom: 10px; background: #fff;
+    }
+    .record-top { display: flex; justify-content: space-between; font-weight: 900; margin-bottom: 4px; flex-wrap: wrap; gap: 4px; }
+    .badge {
+      display: inline-block; font-size: 14px; padding: 2px 8px;
+      border-radius: 999px; background: var(--accent-soft); color: var(--accent); margin-right: 4px;
+    }
+    .badge-stay {
+      display: inline-block; font-size: 14px; padding: 2px 8px;
+      border-radius: 999px; background: var(--stay-soft); color: var(--stay); font-weight: 800;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="header">
+      <h1>12/25-27 至善法會</h1>
+      <p>出席用餐 ＆ 住宿登記（三天可分開勾選）</p>
+    </div>
+
+    <div class="tabs">
+      <button type="button" class="tab-btn active" onclick="switchTab('formSec', this)">📝 填寫登記</button>
+      <button type="button" class="tab-btn" onclick="switchTab('statSec', this); loadData();">📊 用餐／住宿統計</button>
+    </div>
+
+    <!-- 分頁 1：前台登記 -->
+    <div id="formSec" class="section active">
+      <div class="card">
+        <div class="card-title">基本資料</div>
+
+        <div class="row-2">
+          <div class="field">
+            <label class="flabel" for="region">所屬區域 *</label>
+            <select id="region">
+              <option value="">請選擇區域</option>
+              <option value="雙溪">雙溪</option>
+              <option value="萬華">萬華</option>
+              <option value="松山">松山</option>
+              <option value="士林">士林</option>
+              <option value="新店">新店</option>
+              <option value="三重">三重</option>
+              <option value="板橋">板橋</option>
+              <option value="樹林">樹林</option>
+              <option value="林口">林口</option>
+              <option value="其他/外區">其他/外區</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label class="flabel" for="role">參與角色 *</label>
+            <select id="role">
+              <option value="">請選擇角色</option>
+              <option value="點傳師">點傳師</option>
+              <option value="助理">助理</option>
+              <option value="操持班長">操持班長</option>
+              <option value="師資">師資</option>
+              <option value="天廚">天廚</option>
+              <option value="輔導">輔導</option>
+              <option value="服務組">服務組</option>
+              <option value="學員">學員</option>
+              <option value="交通">交通</option>
+              <option value="其他">其他</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="row-3">
+          <div class="field">
+            <label class="flabel" for="name">姓名 *</label>
+            <input type="text" id="name" placeholder="請輸入姓名" />
+          </div>
+          <div class="field">
+            <label class="flabel" for="gender">乾／坤</label>
+            <select id="gender">
+              <option value="">選填</option>
+              <option value="乾">乾（男）</option>
+              <option value="坤">坤（女）</option>
+            </select>
+          </div>
+          <div class="field">
+            <label class="flabel" for="age">年齡</label>
+            <input type="number" id="age" placeholder="歲" min="1" max="120" />
+          </div>
+        </div>
+
+        <div class="card-title" style="margin-top:8px;">勾選用餐時段</div>
+        <div class="quick-all-row">
+          <button type="button" class="quick-btn" onclick="setAllMeals(true)">✅ 三天全餐都吃</button>
+          <button type="button" class="quick-btn" onclick="setAllMeals(false)">🧹 全部清除</button>
+        </div>
+
+        <div class="day-box">
+          <div class="day-header">
+            <span>12/25（五）第一天</span>
+            <button type="button" class="quick-btn" onclick="toggleDay('d25')">全選這天</button>
+          </div>
+          <div class="meal-grid">
+            <label class="meal-chip"><input type="checkbox" id="d25_b" onchange="syncChip(this)" />早餐</label>
+            <label class="meal-chip"><input type="checkbox" id="d25_l" onchange="syncChip(this)" />午餐</label>
+            <label class="meal-chip"><input type="checkbox" id="d25_d" onchange="syncChip(this)" />晚餐</label>
+          </div>
+        </div>
+
+        <div class="day-box">
+          <div class="day-header">
+            <span>12/26（六）第二天</span>
+            <button type="button" class="quick-btn" onclick="toggleDay('d26')">全選這天</button>
+          </div>
+          <div class="meal-grid">
+            <label class="meal-chip"><input type="checkbox" id="d26_b" onchange="syncChip(this)" />早餐</label>
+            <label class="meal-chip"><input type="checkbox" id="d26_l" onchange="syncChip(this)" />午餐</label>
+            <label class="meal-chip"><input type="checkbox" id="d26_d" onchange="syncChip(this)" />晚餐</label>
+          </div>
+        </div>
+
+        <div class="day-box">
+          <div class="day-header">
+            <span>12/27（日）第三天</span>
+            <button type="button" class="quick-btn" onclick="toggleDay('d27')">全選這天</button>
+          </div>
+          <div class="meal-grid">
+            <label class="meal-chip"><input type="checkbox" id="d27_b" onchange="syncChip(this)" />早餐</label>
+            <label class="meal-chip"><input type="checkbox" id="d27_l" onchange="syncChip(this)" />午餐</label>
+            <label class="meal-chip"><input type="checkbox" id="d27_d" onchange="syncChip(this)" />晚餐</label>
+          </div>
+        </div>
+
+        <!-- 住宿登記區塊 -->
+        <div class="stay-box">
+          <div class="day-header" style="color:var(--stay);margin-bottom:8px;">
+            <span>🛏️ 住宿登記（無住宿免勾）</span>
+            <button type="button" class="quick-btn" style="border-color:#0369a1;color:#0369a1;" onclick="toggleAllStay()">兩晚都住</button>
+          </div>
+          <div class="stay-grid">
+            <label class="stay-chip"><input type="checkbox" id="s25" onchange="syncChip(this)" />12/25（五）晚</label>
+            <label class="stay-chip"><input type="checkbox" id="s26" onchange="syncChip(this)" />12/26（六）晚</label>
+          </div>
+        </div>
+
+        <div class="field">
+          <label class="flabel" for="note">備註（如：特殊飲食、需下舖、晚到時間）</label>
+          <input type="text" id="note" placeholder="可選填" />
+        </div>
+
+        <button type="button" class="btn-submit" id="submitBtn" onclick="submitForm()">送出登記</button>
+        <div id="formMsg" class="msg"></div>
+      </div>
+    </div>
+
+    <!-- 分頁 2：即時統計＆名單 -->
+    <div id="statSec" class="section">
+      <div class="card">
+        <div class="day-header" style="margin-bottom:12px;">
+          <span>🍱 三天各餐即時統計（人）</span>
+          <button type="button" class="quick-btn" onclick="loadData()">🔄 重新整理</button>
+        </div>
+        <table class="stat-table">
+          <thead>
+            <tr><th>日期</th><th>早餐</th><th>午餐</th><th>晚餐</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>12/25 (五)</strong></td><td class="stat-num" id="s_25b">-</td><td class="stat-num" id="s_25l">-</td><td class="stat-num" id="s_25d">-</td></tr>
+            <tr><td><strong>12/26 (六)</strong></td><td class="stat-num" id="s_26b">-</td><td class="stat-num" id="s_26l">-</td><td class="stat-num" id="s_26d">-</td></tr>
+            <tr><td><strong>12/27 (日)</strong></td><td class="stat-num" id="s_27b">-</td><td class="stat-num" id="s_27l">-</td><td class="stat-num" id="s_27d">-</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="card" style="border-color:#7dd3fc;">
+        <div class="card-title" style="color:var(--stay);">🛏️ 住宿人數即時統計（含乾／坤）</div>
+        <table class="stat-table stay-table">
+          <thead>
+            <tr><th>住宿日期</th><th>總人數</th><th>乾（男）</th><th>坤（女）</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>12/25（五）晚</strong></td>
+              <td class="stat-num" style="color:var(--stay);" id="st_25t">-</td>
+              <td id="st_25m">-</td>
+              <td id="st_25f">-</td>
+            </tr>
+            <tr>
+              <td><strong>12/26（六）晚</strong></td>
+              <td class="stat-num" style="color:var(--stay);" id="st_26t">-</td>
+              <td id="st_26m">-</td>
+              <td id="st_26f">-</td>
+            </tr>
+          </tbody>
+        </table>
+        <div style="margin-top:10px;font-size:15px;color:#4b5563;text-align:right;">
+          目前總登記人數：<strong id="totalPeople">0</strong> 人
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">📋 已登記名單（依區域篩選）</div>
+        <div class="field">
+          <select id="filterRegion" onchange="renderList()">
+            <option value="全部">全部區域</option>
+            <option value="雙溪">雙溪</option>
+            <option value="萬華">萬華</option>
+            <option value="松山">松山</option>
+            <option value="士林">士林</option>
+            <option value="新店">新店</option>
+            <option value="三重">三重</option>
+            <option value="板橋">板橋</option>
+            <option value="樹林">樹林</option>
+            <option value="林口">林口</option>
+            <option value="其他/外區">其他/外區</option>
+          </select>
+        </div>
+        <div id="listContainer" style="color:#6b7280;">載入中...</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // 請將下方網址換成您 Apps Script 部署後的 /exec 網址
+    const ENDPOINT_URL = "https://script.google.com/macros/s/請換成您的部署網址/exec";
+    let allRecords = [];
+
+    function switchTab(id, btn) {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById(id).classList.add('active');
+    }
+
+    function syncChip(cb) {
+      cb.parentElement.classList.toggle('checked', cb.checked);
+    }
+
+    function setAllMeals(val) {
+      ['d25_b','d25_l','d25_d','d26_b','d26_l','d26_d','d27_b','d27_l','d27_d'].forEach(id => {
+        const el = document.getElementById(id);
+        el.checked = val;
+        syncChip(el);
+      });
+    }
+
+    function toggleDay(prefix) {
+      const ids = [`${prefix}_b`, `${prefix}_l`, `${prefix}_d`];
+      const allOn = ids.every(id => document.getElementById(id).checked);
+      ids.forEach(id => {
+        const el = document.getElementById(id);
+        el.checked = !allOn;
+        syncChip(el);
+      });
+    }
+
+    function toggleAllStay() {
+      const el25 = document.getElementById('s25');
+      const el26 = document.getElementById('s26');
+      const turnOn = !(el25.checked && el26.checked);
+      el25.checked = turnOn; syncChip(el25);
+      el26.checked = turnOn; syncChip(el26);
+    }
+
+    function esc(s) {
+      return String(s || '')
+        .replace(/&/g, '&')
+        .replace(/</g, '<')
+        .replace(/>/g, '>')
+        .replace(/"/g, '"');
+    }
+
+    async function submitForm() {
+      const msg = document.getElementById('formMsg');
+      msg.className = 'msg'; msg.style.display = 'none';
+
+      const region = document.getElementById('region').value;
+      const role = document.getElementById('role').value;
+      const name = document.getElementById('name').value.trim();
+      const gender = document.getElementById('gender').value;
+      const age = document.getElementById('age').value.trim();
+      const note = document.getElementById('note').value.trim();
+
+      if (!region || !role || !name) {
+        msg.className = 'msg err';
+        msg.textContent = '請務必選擇「區域」、「角色」並填寫「姓名」喔！';
+        return;
+      }
+
+      const payload = {
+        region, role, name, gender, age, note,
+        d25_b: document.getElementById('d25_b').checked,
+        d25_l: document.getElementById('d25_l').checked,
+        d25_d: document.getElementById('d25_d').checked,
+        d26_b: document.getElementById('d26_b').checked,
+        d26_l: document.getElementById('d26_l').checked,
+        d26_d: document.getElementById('d26_d').checked,
+        d27_b: document.getElementById('d27_b').checked,
+        d27_l: document.getElementById('d27_l').checked,
+        d27_d: document.getElementById('d27_d').checked,
+        s25: document.getElementById('s25').checked,
+        s26: document.getElementById('s26').checked
+      };
+
+      const btn = document.getElementById('submitBtn');
+      btn.disabled = true; btn.textContent = '傳送中...';
+
+      try {
+        await fetch(ENDPOINT_URL, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload)
+        });
+        msg.className = 'msg ok';
+        msg.textContent = `✅ ${name} 登記完成！（重複送出會自動覆蓋更新）`;
+        document.getElementById('name').value = '';
+        document.getElementById('age').value = '';
+        document.getElementById('note').value = '';
+        setAllMeals(false);
+        document.getElementById('s25').checked = false; syncChip(document.getElementById('s25'));
+        document.getElementById('s26').checked = false; syncChip(document.getElementById('s26'));
+      } catch (e) {
+        msg.className = 'msg err';
+        msg.textContent = '傳送失敗，請檢查網路後再試。';
+      } finally {
+        btn.disabled = false; btn.textContent = '送出登記';
+      }
+    }
+
+    async function loadData() {
+      const box = document.getElementById('listContainer');
+      box.textContent = '同步最新資料中...';
+      try {
+        const res = await fetch(`${ENDPOINT_URL}?t=${Date.now()}`);
+        const json = await res.json();
+        if (json.ok) {
+          const s = json.mealStats;
+          document.getElementById('s_25b').textContent = s.d25_b;
+          document.getElementById('s_25l').textContent = s.d25_l;
+          document.getElementById('s_25d').textContent = s.d25_d;
+          document.getElementById('s_26b').textContent = s.d26_b;
+          document.getElementById('s_26l').textContent = s.d26_l;
+          document.getElementById('s_26d').textContent = s.d26_d;
+          document.getElementById('s_27b').textContent = s.d27_b;
+          document.getElementById('s_27l').textContent = s.d27_l;
+          document.getElementById('s_27d').textContent = s.d27_d;
+
+          const st = json.stayStats || {};
+          document.getElementById('st_25t').textContent = st.s25_total || 0;
+          document.getElementById('st_25m').textContent = st.s25_m || 0;
+          document.getElementById('st_25f').textContent = st.s25_f || 0;
+          document.getElementById('st_26t').textContent = st.s26_total || 0;
+          document.getElementById('st_26m').textContent = st.s26_m || 0;
+          document.getElementById('st_26f').textContent = st.s26_f || 0;
+
+          document.getElementById('totalPeople').textContent = json.total;
+          allRecords = json.records || [];
+          renderList();
+        }
+      } catch (e) {
+        box.textContent = '讀取失敗，請確認 Apps Script 網址是否正確並設為「所有人」。';
+      }
+    }
+
+    function renderList() {
+      const f = document.getElementById('filterRegion').value;
+      const box = document.getElementById('listContainer');
+      const filtered = f === '全部' ? allRecords : allRecords.filter(r => r.region === f);
+      if (filtered.length === 0) {
+        box.innerHTML = '<div style="color:#6b7280;">目前此區域尚無登記資料。</div>';
+        return;
+      }
+      box.innerHTML = filtered.map(r => {
+        const m25 = [r.d25_b?'早':'', r.d25_l?'午':'', r.d25_d?'晚':''].filter(Boolean).join('') || '—';
+        const m26 = [r.d26_b?'早':'', r.d26_l?'午':'', r.d26_d?'晚':''].filter(Boolean).join('') || '—';
+        const m27 = [r.d27_b?'早':'', r.d27_l?'午':'', r.d27_d?'晚':''].filter(Boolean).join('') || '—';
+        const stayStr = [r.s25?'12/25住':'', r.s26?'12/26住':''].filter(Boolean).join('、');
+        return `
+          <div class="record-item">
+            <div class="record-top">
+              <span>
+                <span class="badge">${esc(r.region)}</span>
+                <span class="badge">${esc(r.role)}</span>
+                ${esc(r.name)}${r.gender ? `(${esc(r.gender)})` : ''} ${r.age ? `${esc(r.age)}歲` : ''}
+                ${stayStr ? `<span class="badge-stay">🛏️ ${stayStr}</span>` : ''}
+              </span>
+              <span style="font-size:14px;color:#6b7280;">${esc(r.time)}</span>
+            </div>
+            <div style="font-size:16px;color:#374151;">
+              12/25：<strong>${m25}</strong> ｜ 12/26：<strong>${m26}</strong> ｜ 12/27：<strong>${m27}</strong>
+            </div>
+            ${r.note ? `<div style="font-size:15px;color:#b45309;margin-top:4px;">備註：${esc(r.note)}</div>` : ''}
+          </div>
+        `;
+      }).join('');
+    }
+  </script>
+</body>
+</html>
